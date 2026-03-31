@@ -1,0 +1,88 @@
+name = "cat-tracker"
+main = "src/index.ts"
+compatibility_date = "2024-03-20"
+compatibility_flags = ["nodejs_compat"]
+
+# D1 Database
+[[d1_databases]]
+binding = "DB"
+database_name = "cat-tracker-db"
+database_id = "your-database-id-here"
+
+# Durable Objects
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[durable_objects.bindings]]
+name = "SESSION_STORE"
+class_name = "SessionStore"
+
+[[durable_objects.bindings]]
+name = "REALTIME_AGGREGATOR"
+class_name = "RealtimeAggregator"
+
+# R2 Storage
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "cat-tracker-storage"
+
+# KV Namespace
+[[kv_namespaces]]
+binding = "CACHE"
+id = "your-kv-namespace-id-here"
+
+# Environment Variables
+[vars]
+ENVIRONMENT = "development"
+API_VERSION = "v1"
+CORS_ORIGIN = "*"
+
+# Secrets (use wrangler secret put)
+# JWT_SECRET
+# ENCRYPTION_KEY
+# POSTBACK_SECRET
+
+# Staging Environment
+[env.staging]
+name = "cat-tracker-staging"
+routes = [
+  { pattern = "staging.cat-tracker.workers.dev", custom_domain = true }
+]
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+CORS_ORIGIN = "https://staging.cat-tracker.workers.dev"
+
+# Production Environment
+[env.production]
+name = "cat-tracker"
+routes = [
+  { pattern = "cat-tracker.workers.dev", custom_domain = true }
+]
+
+[env.production.vars]
+ENVIRONMENT = "production"
+CORS_ORIGIN = "https://cat-tracker.workers.dev"
+
+# Durable Objects Migrations
+[[migrations]]
+tag = "v1"
+new_classes = ["RateLimiter", "SessionStore", "RealtimeAggregator"]
+
+# Cron Triggers for Precompute
+[[triggers]]
+binding = "PRECOMPUTE_HOURLY"
+cron = "0 * * * *"  # 每小时执行
+
+[[triggers]]
+binding = "PRECOMPUTE_DAILY"
+cron = "0 1 * * *"  # 每天凌晨1点执行
+
+[[triggers]]
+binding = "PRECOMPUTE_MONTHLY"
+cron = "0 2 1 * *"  # 每月1日凌晨2点执行
+
+[[triggers]]
+binding = "CACHE_CLEANUP"
+cron = "0 3 * * *"  # 每天凌晨3点清理过期缓存
